@@ -138,8 +138,19 @@ def validate_events(events: list[dict]):
             rejected.append((e.get('event_id'), reason))
     return clean, rejected
 
-# Step 2 - dataset_version (not yet solved)
-# TODO: implement
+# Step 2 - dataset_version
+import hashlib
+import json
+
+
+def dataset_version(rows: list[dict], key: str = "event_id"):
+    """First 12 hex chars of sha256 over the rows sorted by key, canonical JSON."""
+
+    return hashlib.sha256(
+        json.dumps(
+            sorted(rows, key=lambda r: r[key]), sort_keys=key, separators=(',', ':')
+        ).encode()
+    ).hexdigest()[:12]
 
 # Step 3 - point_in_time_features (not yet solved)
 # TODO: implement
