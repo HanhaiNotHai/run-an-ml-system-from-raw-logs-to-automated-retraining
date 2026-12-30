@@ -146,14 +146,21 @@ import json
 def dataset_version(rows: list[dict], key: str = "event_id"):
     """First 12 hex chars of sha256 over the rows sorted by key, canonical JSON."""
 
-    return hashlib.sha256(
-        json.dumps(
-            sorted(rows, key=lambda r: r[key]), sort_keys=key, separators=(',', ':')
-        ).encode()
-    ).hexdigest()[:12]
+    ordered = sorted(rows, key=lambda r: r[key])
+    canonical = json.dumps(ordered, sort_keys=key, separators=(',', ':'))
+    return hashlib.sha256(canonical.encode('utf-8')).hexdigest()[:12]
 
-# Step 3 - point_in_time_features (not yet solved)
-# TODO: implement
+# Step 3 - point_in_time_features
+import bisect
+import numpy as np
+
+FEATURE_NAMES = ["sessions_7d", "opens_7d", "morning", "evening", "android", "web",
+                 "android_morning", "android_evening", "android_opens", "has_history"]
+
+
+def point_in_time_features(events, feature_log):
+    """(n_events, 10) array from the latest log row at or before each event."""
+    pass
 
 # Step 4 - matured_labels (not yet solved)
 # TODO: implement
